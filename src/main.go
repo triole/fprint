@@ -30,7 +30,9 @@ func main() {
 		fontList := figure.GetFontList()
 		for _, font := range fontList {
 			fmt.Printf("\n\nFont %q\n", font)
-			msg.Fnt = font
+			for i := range msg.Txt {
+				msg.Txt[i].Fnt = font
+			}
 			printMessage(msg)
 		}
 	} else {

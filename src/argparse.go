@@ -22,8 +22,6 @@ var CLI struct {
 	Message       string `help:"message to print" arg optional`
 	Colour        string `help:"text colour" short:c`
 	Font          string `help:"font" short:f`
-	PreText       string `help:"text before the message" short:p`
-	PostText      string `help:"text after the message" short:s`
 	ListFonts     bool   `help:"list available fonts" short:l`
 	PrintExamples bool   `help:"print message in all fonts available" short:x`
 	Config        string `help:"load settings from config file" short:k`

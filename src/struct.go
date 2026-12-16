@@ -1,17 +1,17 @@
 package main
 
-type tConfToml struct {
-	Txt  []interface{} `toml:"text"`
-	Col  interface{}   `toml:"colour"`
-	Fnt  interface{}   `toml:"font"`
-	Pre  interface{}   `toml:"pretext"`
-	Post interface{}   `toml:"posttext"`
+type tConfigLine struct {
+	Txt string `yaml:"text"`
+	Fnt string `yaml:"font"`
+	Col string `yaml:"color"`
+}
+
+type tLine struct {
+	Txt string
+	Fnt string
+	Col string
 }
 
 type tConf struct {
-	Txt  []string
-	Col  string
-	Fnt  string
-	Pre  string
-	Post string
+	Txt []tLine
 }

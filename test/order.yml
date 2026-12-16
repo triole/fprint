@@ -1,0 +1,6 @@
+- text: "first line"
+  font: "small"
+  color: "red"
+- text: "second line"
+  font: "big"
+  color: "blue"

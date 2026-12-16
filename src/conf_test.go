@@ -1,25 +1,71 @@
 package main
 
 import (
+	"reflect"
 	"testing"
 )
 
 func TestReadConfig(t *testing.T) {
-	AssertReadConfig("../test/all.toml", []string{"hello world", "red", "big"}, t)
-	AssertReadConfig("../test/no_font.toml", []string{"hello world", "red", "big"}, t)
-	AssertReadConfig("../test/only_col.toml", []string{defaultMsg, "red", "big"}, t)
-	AssertReadConfig("../test/only_text.toml", []string{"hello world", "white", "big"}, t)
-	AssertReadConfig("../test/empty.toml", []string{defaultMsg, "white", "big"}, t)
+	assertConfig(t, "../test/all.yaml",
+		[]tLine{{Txt: "hello world", Fnt: "big", Col: "red"}})
+	assertConfig(t, "../test/no_font.yaml",
+		[]tLine{{Txt: "hello world", Fnt: "", Col: "red"}})
+	assertConfig(t, "../test/only_col.yaml",
+		[]tLine{{Txt: defaultMsg, Fnt: "", Col: "red"}})
+	assertConfig(t, "../test/only_text.yaml",
+		[]tLine{{Txt: "hello world", Fnt: "", Col: "white"}})
+	assertConfig(t, "../test/empty.yaml",
+		[]tLine{{Txt: defaultMsg, Fnt: "", Col: "white"}})
 }
 
-func AssertReadConfig(fil string, arr []string, t *testing.T) {
-	asr := tConf{
-		Txt: []string{arr[0]},
-		Col: arr[1],
-		Fnt: arr[2],
+func TestReadConfigOrder(t *testing.T) {
+	assertConfig(t, "../test/order.yml",
+		[]tLine{
+			{Txt: "first line", Fnt: "small", Col: "red"},
+			{Txt: "second line", Fnt: "big", Col: "blue"},
+		})
+}
+
+func TestConfigEntryOverridesCLI(t *testing.T) {
+	old := CLI
+	t.Cleanup(func() { CLI = old })
+	CLI.Font = "small"
+	CLI.Colour = "blue"
+
+	assertConfig(t, "../test/all.yaml",
+		[]tLine{{Txt: "hello world", Fnt: "big", Col: "red"}})
+}
+
+func TestCLIProvidesDefaults(t *testing.T) {
+	old := CLI
+	t.Cleanup(func() { CLI = old })
+	CLI.Font = "small"
+	CLI.Colour = "blue"
+
+	assertConfig(t, "../test/only_text.yaml",
+		[]tLine{{Txt: "hello world", Fnt: "small", Col: "blue"}})
+}
+
+func TestCLIMessageOverridesConfigLines(t *testing.T) {
+	old := CLI
+	t.Cleanup(func() { CLI = old })
+	CLI.Font = "small"
+	CLI.Colour = "blue"
+
+	msg := initConfig("../test/order.yml", []string{"from cli", "second cli line"})
+	want := []tLine{
+		{Txt: "from cli", Fnt: "small", Col: "blue"},
+		{Txt: "second cli line", Fnt: "small", Col: "blue"},
 	}
+	if !reflect.DeepEqual(msg.Txt, want) {
+		t.Errorf("CLI message override failed: got %#v, want %#v", msg.Txt, want)
+	}
+}
+
+func assertConfig(t *testing.T, fil string, wantTxt []tLine) {
+	t.Helper()
 	msg := initConfig(fil, []string{})
-	if msg.Txt[0] != asr.Txt[0] || msg.Col != asr.Col || msg.Fnt != asr.Fnt {
-		t.Errorf("Message assert failed for %q: %q != %q", fil, msg, asr)
+	if !reflect.DeepEqual(msg.Txt, wantTxt) {
+		t.Errorf("Line assert failed for %q: got %#v, want %#v", fil, msg.Txt, wantTxt)
 	}
 }

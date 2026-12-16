@@ -7,18 +7,15 @@ import (
 )
 
 func printMessage(msg tConf) {
-	printIf(msg.Pre)
 	for _, el := range msg.Txt {
-		fig := figure.NewColorFigure(el, msg.Fnt, msg.Col, true)
 		fmt.Printf("\n")
+		if el.Fnt == "" {
+			fmt.Printf("%s\n", el.Txt)
+			continue
+		}
+		fig := figure.NewColorFigure(el.Txt, el.Fnt, el.Col, true)
 		fig.Print()
 	}
-	printIf(msg.Post)
 	fmt.Printf("\n\n")
 }
 
-func printIf(s string) {
-	if s != "" {
-		fmt.Printf("\n%s\n", s)
-	}
-}

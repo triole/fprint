@@ -2,54 +2,62 @@ package main
 
 import (
 	"io/ioutil"
-	"os"
 
-	"github.com/BurntSushi/toml"
+	"gopkg.in/yaml.v3"
 )
 
 var (
 	defaultMsg = "sphinx of black quartz"
 )
 
-func setVal(itf interface{}, alt string, def interface{}) (r string) {
-	switch v := itf.(type) {
-	case string:
-		r = v
+func firstNonEmpty(vals ...string) string {
+	for _, v := range vals {
+		if v != "" {
+			return v
+		}
 	}
-	if r == "" && alt != "" {
-		r = alt
-	}
-	if r == "" && def != nil {
-		r = def.(string)
-	}
-	return
+	return ""
+}
+
+func decodeConfig(content []byte) (lines []tConfigLine, err error) {
+	err = yaml.Unmarshal(content, &lines)
+	return lines, err
 }
 
 func initConfig(fil string, msgArr []string) (conf tConf) {
-	var ctoml tConfToml
+	var lines []tConfigLine
 
-	if _, err := os.Stat(fil); err == nil {
+	if fil != "" {
 		content, err := ioutil.ReadFile(fil)
 		checkx(err, "Unable to read file "+fil)
-		_, err = toml.Decode(string(content), &ctoml)
+		lines, err = decodeConfig(content)
 		checkx(err, "Unable to decode "+fil)
 	}
 
-	conf.Col = setVal(ctoml.Col, CLI.Colour, "white")
-	conf.Fnt = setVal(ctoml.Fnt, CLI.Font, "big")
-	conf.Pre = setVal(ctoml.Pre, CLI.PreText, nil)
-	conf.Post = setVal(ctoml.Post, CLI.PostText, nil)
-
-	if ctoml.Txt != nil {
-		for _, el := range ctoml.Txt {
-			conf.Txt = append(conf.Txt, el.(string))
-		}
-	}
 	if len(msgArr) != 0 {
-		conf.Txt = msgArr
+		for _, el := range msgArr {
+			conf.Txt = append(conf.Txt, tLine{
+				Txt: el,
+				Fnt: CLI.Font,
+				Col: firstNonEmpty(CLI.Colour, "white"),
+			})
+		}
+		return
+	}
+
+	for _, el := range lines {
+		conf.Txt = append(conf.Txt, tLine{
+			Txt: firstNonEmpty(el.Txt, defaultMsg),
+			Fnt: firstNonEmpty(el.Fnt, CLI.Font),
+			Col: firstNonEmpty(el.Col, CLI.Colour, "white"),
+		})
 	}
 	if len(conf.Txt) == 0 {
-		conf.Txt = []string{defaultMsg}
+		conf.Txt = []tLine{{
+			Txt: defaultMsg,
+			Fnt: CLI.Font,
+			Col: firstNonEmpty(CLI.Colour, "white"),
+		}}
 	}
 
 	return

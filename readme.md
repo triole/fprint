@@ -25,15 +25,18 @@ Run `fprint -h` to find out what it can do.
 
 ## Config files
 
-Settings can be passed by command line arguments or by config. Configs are in toml format and used with the `-k` parameter. This is how they look.
+Settings can be passed by command line arguments or by config. Configs are in yaml format and used with the `-k` parameter. Every text line is an entry in the top-level array. Each entry determines how its line is printed and the array order determines the print order.
 
-```toml
-text = "main text"
-font = "univers"
-colour = "yellow"
-pretext = "text before"
-posttext = "text after"
+```yaml
+- text: "main text"
+  font: "univers"
+  color: "yellow"
+- text: "second line"
+  font: "big"
+  color: "red"
 ```
+
+`font` is optional: when omitted, the text is printed as plain text without a figlet font. `color` defaults to `white`, and `text` defaults to the built-in default message when omitted. Command line flags provide fallbacks for omitted `font` and `color` values.
 
 ## Build
 
