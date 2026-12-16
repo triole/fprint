@@ -19,23 +19,28 @@ func checkx(err error, msg string) {
 	}
 }
 
-func isInputFromPipe() bool {
-	fileInfo, _ := os.Stdin.Stat()
-	return fileInfo.Mode()&os.ModeCharDevice == 0
+func isInputFromPipe() (bool, error) {
+	fileInfo, err := os.Stdin.Stat()
+	if err != nil {
+		return false, err
+	}
+	return fileInfo.Mode()&os.ModeCharDevice == 0, nil
 }
 
-func getStdin() (arr []string) {
-	if isInputFromPipe() == true {
-		scanner := bufio.NewScanner(os.Stdin)
-		for {
-			scanner.Scan()
-			text := scanner.Text()
-			if len(text) != 0 {
-				arr = append(arr, text)
-			} else {
-				break
-			}
+func getStdin() (arr []string, err error) {
+	piped, err := isInputFromPipe()
+	if err != nil || !piped {
+		return nil, err
+	}
+	scanner := bufio.NewScanner(os.Stdin)
+	for scanner.Scan() {
+		text := scanner.Text()
+		if text != "" {
+			arr = append(arr, text)
 		}
 	}
-	return
+	if err := scanner.Err(); err != nil {
+		return nil, err
+	}
+	return arr, nil
 }

@@ -8,19 +8,20 @@ import (
 )
 
 func main() {
-	stdin := getStdin()
 	parseArgs()
-
-	var msgArr []string
-	if CLI.Message == "" {
-		msgArr = stdin
-	} else {
-		msgArr = []string{CLI.Message}
-	}
 
 	if CLI.ListFonts == true {
 		figure.PrintFontList()
 		os.Exit(0)
+	}
+
+	var msgArr []string
+	if CLI.Message == "" {
+		stdin, err := getStdin()
+		checkx(err, "Unable to read standard input")
+		msgArr = stdin
+	} else {
+		msgArr = []string{CLI.Message}
 	}
 
 	msg := initConfig(CLI.Config, msgArr)
