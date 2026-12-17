@@ -19,7 +19,7 @@ var (
 )
 
 var CLI struct {
-	Message       []string `help:"message to print" arg:"" optional:""`
+	Message       []string `help:"message to print" arg:"" optional:"" passthrough:"partial"`
 	Colour        *string `help:"text colour" short:"c"`
 	Font          *string `help:"font" short:"f"`
 	ListFonts     bool    `help:"list available fonts" short:"l"`
