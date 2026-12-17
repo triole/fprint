@@ -11,7 +11,7 @@ func main() {
 	parseArgs()
 
 	if CLI.ListFonts == true {
-		figure.PrintFontList()
+		checkx(figure.PrintFontList(), "Unable to list fonts")
 		os.Exit(0)
 	}
 
@@ -30,7 +30,8 @@ func main() {
 	msg := initConfig(CLI.Config, msgArr)
 
 	if CLI.PrintExamples == true {
-		fontList := figure.GetFontList()
+		fontList, err := figure.GetFontList()
+		checkx(err, "Unable to list fonts")
 		for _, font := range fontList {
 			fmt.Printf("\n\nFont %q\n", font)
 			for i := range msg.Txt {

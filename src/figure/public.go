@@ -23,10 +23,10 @@ func Colorize(text, color string) (string, error) {
 	return code + text + colors["reset"], nil
 }
 
-func GetFontList() []string {
+func GetFontList() ([]string, error) {
 	entries, err := fontFS.ReadDir("fonts")
 	if err != nil {
-		return nil
+		return nil, fmt.Errorf("unable to read fonts: %w", err)
 	}
 	var names []string
 	for _, entry := range entries {
@@ -36,11 +36,16 @@ func GetFontList() []string {
 		names = append(names, strings.TrimSuffix(entry.Name(), ".flf"))
 	}
 	sort.Strings(names)
-	return names
+	return names, nil
 }
 
-func PrintFontList() {
-	for _, font := range GetFontList() {
+func PrintFontList() error {
+	fonts, err := GetFontList()
+	if err != nil {
+		return err
+	}
+	for _, font := range fonts {
 		fmt.Println(font)
 	}
+	return nil
 }

@@ -34,7 +34,10 @@ func TestNewFontMissingReturnsError(t *testing.T) {
 }
 
 func TestAllBundledFontsParse(t *testing.T) {
-	names := GetFontList()
+	names, err := GetFontList()
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(names) == 0 {
 		t.Fatal("expected bundled fonts")
 	}
