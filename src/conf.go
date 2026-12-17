@@ -13,15 +13,6 @@ var (
 	defaultMsg = "sphinx of black quartz"
 )
 
-func firstNonEmpty(vals ...string) string {
-	for _, v := range vals {
-		if v != "" {
-			return v
-		}
-	}
-	return ""
-}
-
 func decodeConfig(content []byte) (lines []tConfigLine, err error) {
 	dec := yaml.NewDecoder(bytes.NewReader(content))
 	dec.KnownFields(true)
@@ -38,14 +29,31 @@ func decodeConfig(content []byte) (lines []tConfigLine, err error) {
 	}
 }
 
+func cliFont() string {
+	if CLI.Font == nil {
+		return ""
+	}
+	return *CLI.Font
+}
+
+func cliColour() (string, bool) {
+	if CLI.Colour == nil {
+		return "white", false
+	}
+	return *CLI.Colour, *CLI.Colour != ""
+}
+
 func initConfig(fil string, msgArr []string) (conf tConf) {
+	fnt := cliFont()
+	col, colExplicit := cliColour()
+
 	if len(msgArr) != 0 {
 		for _, el := range msgArr {
 			conf.Txt = append(conf.Txt, tLine{
 				Txt:         el,
-				Fnt:         CLI.Font,
-				Col:         firstNonEmpty(CLI.Colour, "white"),
-				ColExplicit: CLI.Colour != "",
+				Fnt:         fnt,
+				Col:         col,
+				ColExplicit: colExplicit,
 			})
 		}
 		return
@@ -64,29 +72,29 @@ func initConfig(fil string, msgArr []string) (conf tConf) {
 		if el.Txt != nil {
 			txt = *el.Txt
 		}
-		fnt := CLI.Font
+		lineFnt := fnt
 		if el.Fnt != nil {
-			fnt = *el.Fnt
+			lineFnt = *el.Fnt
 		}
-		col := firstNonEmpty(CLI.Colour, "white")
-		colExplicit := CLI.Colour != ""
+		lineCol := col
+		lineColExplicit := colExplicit
 		if el.Col != nil {
-			col = *el.Col
-			colExplicit = *el.Col != ""
+			lineCol = *el.Col
+			lineColExplicit = *el.Col != ""
 		}
 		conf.Txt = append(conf.Txt, tLine{
 			Txt:         txt,
-			Fnt:         fnt,
-			Col:         col,
-			ColExplicit: colExplicit,
+			Fnt:         lineFnt,
+			Col:         lineCol,
+			ColExplicit: lineColExplicit,
 		})
 	}
 	if len(conf.Txt) == 0 {
 		conf.Txt = []tLine{{
 			Txt:         defaultMsg,
-			Fnt:         CLI.Font,
-			Col:         firstNonEmpty(CLI.Colour, "white"),
-			ColExplicit: CLI.Colour != "",
+			Fnt:         fnt,
+			Col:         col,
+			ColExplicit: colExplicit,
 		}}
 	}
 

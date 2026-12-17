@@ -16,7 +16,7 @@ func main() {
 	}
 
 	var msgArr []string
-	if CLI.Message == "" {
+	if CLI.Message == nil {
 		stdin, piped, err := getStdin()
 		checkx(err, "Unable to read standard input")
 		if piped && len(stdin) == 0 && CLI.Config == "" {
@@ -24,7 +24,7 @@ func main() {
 		}
 		msgArr = stdin
 	} else {
-		msgArr = []string{CLI.Message}
+		msgArr = []string{*CLI.Message}
 	}
 
 	msg := initConfig(CLI.Config, msgArr)

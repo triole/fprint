@@ -31,8 +31,8 @@ func TestReadConfigOrder(t *testing.T) {
 func TestConfigEntryOverridesCLI(t *testing.T) {
 	old := CLI
 	t.Cleanup(func() { CLI = old })
-	CLI.Font = "small"
-	CLI.Colour = "blue"
+	CLI.Font = strPtr("small")
+	CLI.Colour = strPtr("blue")
 
 	assertConfig(t, "../test/all.yaml",
 		[]tLine{{Txt: "hello world", Fnt: "big", Col: "red", ColExplicit: true}})
@@ -41,8 +41,8 @@ func TestConfigEntryOverridesCLI(t *testing.T) {
 func TestCLIProvidesDefaults(t *testing.T) {
 	old := CLI
 	t.Cleanup(func() { CLI = old })
-	CLI.Font = "small"
-	CLI.Colour = "blue"
+	CLI.Font = strPtr("small")
+	CLI.Colour = strPtr("blue")
 
 	assertConfig(t, "../test/only_text.yaml",
 		[]tLine{{Txt: "hello world", Fnt: "small", Col: "blue", ColExplicit: true}})
@@ -51,8 +51,8 @@ func TestCLIProvidesDefaults(t *testing.T) {
 func TestCLIMessageOverridesConfigLines(t *testing.T) {
 	old := CLI
 	t.Cleanup(func() { CLI = old })
-	CLI.Font = "small"
-	CLI.Colour = "blue"
+	CLI.Font = strPtr("small")
+	CLI.Colour = strPtr("blue")
 
 	msg := initConfig("../test/order.yml", []string{"from cli", "second cli line"})
 	want := []tLine{
@@ -88,8 +88,8 @@ func TestDecodeConfigReadsMultipleDocuments(t *testing.T) {
 func TestCLIMessageSkipsMissingConfig(t *testing.T) {
 	old := CLI
 	t.Cleanup(func() { CLI = old })
-	CLI.Font = "small"
-	CLI.Colour = "blue"
+	CLI.Font = strPtr("small")
+	CLI.Colour = strPtr("blue")
 
 	msg := initConfig("../test/does-not-exist.yaml", []string{"from cli"})
 	want := []tLine{{Txt: "from cli", Fnt: "small", Col: "blue", ColExplicit: true}}
@@ -101,8 +101,8 @@ func TestCLIMessageSkipsMissingConfig(t *testing.T) {
 func TestConfigExplicitEmptyValues(t *testing.T) {
 	old := CLI
 	t.Cleanup(func() { CLI = old })
-	CLI.Font = "small"
-	CLI.Colour = "blue"
+	CLI.Font = strPtr("small")
+	CLI.Colour = strPtr("blue")
 
 	fil := filepath.Join(t.TempDir(), "config.yaml")
 	content := "- text: \"\"\n  font: \"\"\n  color: \"\"\n"
@@ -112,6 +112,22 @@ func TestConfigExplicitEmptyValues(t *testing.T) {
 
 	msg := initConfig(fil, []string{})
 	want := []tLine{{Txt: "", Fnt: "", Col: "", ColExplicit: false}}
+	if !reflect.DeepEqual(msg.Txt, want) {
+		t.Errorf("got %#v, want %#v", msg.Txt, want)
+	}
+}
+
+func TestCLIExplicitEmptyValues(t *testing.T) {
+	old := CLI
+	t.Cleanup(func() { CLI = old })
+	CLI.Font = strPtr("")
+	CLI.Colour = strPtr("")
+
+	assertConfig(t, "../test/only_text.yaml",
+		[]tLine{{Txt: "hello world", Fnt: "", Col: "", ColExplicit: false}})
+
+	msg := initConfig("../test/all.yaml", []string{"from cli"})
+	want := []tLine{{Txt: "from cli", Fnt: "", Col: "", ColExplicit: false}}
 	if !reflect.DeepEqual(msg.Txt, want) {
 		t.Errorf("got %#v, want %#v", msg.Txt, want)
 	}
