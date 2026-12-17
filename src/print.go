@@ -15,7 +15,8 @@ func printMessage(msg tConf) {
 			fmt.Printf("%s\n", txt)
 			continue
 		}
-		fig := figure.NewColorFigure(el.Txt, el.Fnt, el.Col, true)
+		fig, err := figure.NewColorFigure(el.Txt, el.Fnt, el.Col, true)
+		checkx(err, "Unable to print message")
 		fig.Print()
 	}
 	fmt.Printf("\n\n")

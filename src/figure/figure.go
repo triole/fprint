@@ -3,6 +3,7 @@ package figure
 import (
 	"bufio"
 	"bytes"
+	"fmt"
 	"log"
 	"sort"
 	"strings"
@@ -25,15 +26,18 @@ type figure struct {
 	color  string
 }
 
-func NewFigure(phrase, fontName string, strict bool) figure {
-	font := newFont(fontName)
+func NewFigure(phrase, fontName string, strict bool) (figure, error) {
+	font, err := newFont(fontName)
+	if err != nil {
+		return figure{}, err
+	}
 	if font.reverse {
 		phrase = reverse(phrase)
 	}
-	return figure{phrase: phrase, font: font, strict: strict}
+	return figure{phrase: phrase, font: font, strict: strict}, nil
 }
 
-func NewColorFigure(phrase, fontName, color string, strict bool) figure {
+func NewColorFigure(phrase, fontName, color string, strict bool) (figure, error) {
 	color = strings.ToLower(color)
 	if _, found := colors[color]; !found {
 		s := ""
@@ -51,9 +55,12 @@ func NewColorFigure(phrase, fontName, color string, strict bool) figure {
 		log.Fatalf("invalid color. must be one of: %s", s)
 	}
 
-	fig := NewFigure(phrase, fontName, strict)
+	fig, err := NewFigure(phrase, fontName, strict)
+	if err != nil {
+		return figure{}, err
+	}
 	fig.color = color
-	return fig
+	return fig, nil
 }
 
 func (fig figure) Slicify() (rows []string) {
@@ -90,20 +97,20 @@ func reverse(s string) string {
 	return string(runes)
 }
 
-func newFont(name string) (f font) {
+func newFont(name string) (f font, err error) {
 	f.setName(name)
 	fontCacheMu.Lock()
 	defer fontCacheMu.Unlock()
 	if cached, ok := fontCache[f.name]; ok {
-		return cached
+		return cached, nil
 	}
-	fontBytes, err := fontFS.ReadFile("fonts/" + f.name + ".flf")
-	if err != nil {
-		panic(err)
+	fontBytes, readErr := fontFS.ReadFile("fonts/" + f.name + ".flf")
+	if readErr != nil {
+		return font{}, fmt.Errorf("font %q does not exist", f.name)
 	}
 	scanner := bufio.NewScanner(bytes.NewReader(fontBytes))
 	f.setAttributes(scanner)
 	f.setLetters(scanner)
 	fontCache[f.name] = f
-	return f
+	return f, nil
 }
