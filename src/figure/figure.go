@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"sort"
 	"strings"
 	"sync"
 )
@@ -46,23 +45,9 @@ func NewFigure(phrase, fontName string, strict bool) (figure, error) {
 }
 
 func NewColorFigure(phrase, fontName, color string, strict bool) (figure, error) {
-	color = strings.ToLower(color)
-	if color != "" {
-		if _, found := colors[color]; !found {
-			s := ""
-			keys := make([]string, 0, len(colors))
-			for k := range colors {
-				keys = append(keys, k)
-			}
-			sort.Strings(keys)
-			for _, k := range keys {
-				if k != "reset" {
-					s += colors[k] + k + " "
-				}
-			}
-			s += colors["reset"]
-			return figure{}, fmt.Errorf("invalid color. must be one of: %s", s)
-		}
+	color, err := normalizeColor(color)
+	if err != nil {
+		return figure{}, err
 	}
 
 	fig, err := NewFigure(phrase, fontName, strict)

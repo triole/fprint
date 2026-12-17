@@ -93,6 +93,40 @@ func TestNewColorFigureInvalidColorReturnsError(t *testing.T) {
 	}
 }
 
+func TestColorizeEmptyAndInvalidColor(t *testing.T) {
+	got, err := Colorize("hi", "")
+	if err != nil {
+		t.Fatalf("unexpected error for empty color: %v", err)
+	}
+	if got != "hi" {
+		t.Fatalf("expected plain text, got %q", got)
+	}
+
+	got, err = Colorize("hi", "red")
+	if err != nil {
+		t.Fatalf("unexpected error for red: %v", err)
+	}
+	if want := colors["red"] + "hi" + colors["reset"]; got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+
+	_, colorizeErr := Colorize("hi", "nosuchcolor")
+	if colorizeErr == nil {
+		t.Fatal("expected error for invalid color")
+	}
+	if strings.Contains(colorizeErr.Error(), "\033") {
+		t.Fatalf("error contains ANSI escapes: %q", colorizeErr.Error())
+	}
+	if !strings.Contains(colorizeErr.Error(), "must be one of") {
+		t.Fatalf("unexpected error: %v", colorizeErr)
+	}
+
+	_, figureErr := NewColorFigure("hi", "big", "nosuchcolor", true)
+	if figureErr == nil || figureErr.Error() != colorizeErr.Error() {
+		t.Fatalf("expected matching error, got %v and %v", figureErr, colorizeErr)
+	}
+}
+
 func TestStrictNonASCIIReturnsError(t *testing.T) {
 	if _, err := NewColorFigure("grüße", "big", "", true); err == nil {
 		t.Fatal("expected error for non-ASCII input")
