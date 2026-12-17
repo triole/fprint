@@ -6,12 +6,6 @@ import (
 	"os"
 )
 
-func checkp(err error) {
-	if err != nil {
-		panic(err)
-	}
-}
-
 func checkx(err error, msg string) {
 	if err != nil {
 		fmt.Printf("%s. %s\n", msg, err)

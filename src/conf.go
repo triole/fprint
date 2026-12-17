@@ -1,7 +1,7 @@
 package main
 
 import (
-	"io/ioutil"
+	"os"
 
 	"gopkg.in/yaml.v3"
 )
@@ -28,7 +28,7 @@ func initConfig(fil string, msgArr []string) (conf tConf) {
 	var lines []tConfigLine
 
 	if fil != "" {
-		content, err := ioutil.ReadFile(fil)
+		content, err := os.ReadFile(fil)
 		checkx(err, "Unable to read file "+fil)
 		lines, err = decodeConfig(content)
 		checkx(err, "Unable to decode "+fil)
