@@ -10,7 +10,7 @@ import (
 
 func checkx(err error, msg string) {
 	if err != nil {
-		fmt.Printf("%s. %s\n", msg, err)
+		fmt.Fprintf(os.Stderr, "%s. %s\n", msg, err)
 		os.Exit(1)
 	}
 }
