@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	figure "github.com/triole/go-figure"
+	figure "fprint/src/figure"
 )
 
 func printMessage(msg tConf) {
@@ -18,4 +18,3 @@ func printMessage(msg tConf) {
 	}
 	fmt.Printf("\n\n")
 }
-

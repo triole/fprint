@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	figure "github.com/triole/go-figure"
+	figure "fprint/src/figure"
 )
 
 func main() {

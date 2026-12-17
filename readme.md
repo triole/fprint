@@ -11,7 +11,7 @@
 
 ## Synopsis
 
-Figlet print: a simple shell tool to print text strings with figlet fonts. Basically a wrapper of my fork of [go-figure](https://github.com/common-nighthawk/go-figure).
+Figlet print: a simple shell tool to print text strings with figlet fonts. The [go-figure](https://github.com/common-nighthawk/go-figure) repository is the basis for the code and fonts in the `src/figure` folder.
 
 ## Usage
 
