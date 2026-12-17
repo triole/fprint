@@ -17,8 +17,11 @@ func main() {
 
 	var msgArr []string
 	if CLI.Message == "" {
-		stdin, err := getStdin()
+		stdin, piped, err := getStdin()
 		checkx(err, "Unable to read standard input")
+		if piped && len(stdin) == 0 {
+			return
+		}
 		msgArr = stdin
 	} else {
 		msgArr = []string{CLI.Message}

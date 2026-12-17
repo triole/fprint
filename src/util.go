@@ -3,7 +3,9 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"os"
+	"strings"
 )
 
 func checkx(err error, msg string) {
@@ -21,20 +23,33 @@ func isInputFromPipe() (bool, error) {
 	return fileInfo.Mode()&os.ModeCharDevice == 0, nil
 }
 
-func getStdin() (arr []string, err error) {
-	piped, err := isInputFromPipe()
+func getStdin() (arr []string, piped bool, err error) {
+	piped, err = isInputFromPipe()
 	if err != nil || !piped {
-		return nil, err
+		return nil, false, err
 	}
-	scanner := bufio.NewScanner(os.Stdin)
-	for scanner.Scan() {
-		text := scanner.Text()
-		if text != "" {
-			arr = append(arr, text)
+	arr, err = readLines(os.Stdin)
+	if err != nil {
+		return nil, true, err
+	}
+	return arr, true, nil
+}
+
+func readLines(r io.Reader) ([]string, error) {
+	reader := bufio.NewReader(r)
+	var arr []string
+	for {
+		line, err := reader.ReadString('\n')
+		if len(line) > 0 {
+			line = strings.TrimSuffix(line, "\n")
+			line = strings.TrimSuffix(line, "\r")
+			arr = append(arr, line)
+		}
+		if err == io.EOF {
+			return arr, nil
+		}
+		if err != nil {
+			return nil, err
 		}
 	}
-	if err := scanner.Err(); err != nil {
-		return nil, err
-	}
-	return arr, nil
 }
