@@ -1,12 +1,9 @@
 # Fprint ![goreleaser](https://github.com/triole/fprint/workflows/build/badge.svg)
 
 <!-- toc -->
-
 - [Synopsis](#synopsis)
 - [Usage](#usage)
 - [Config files](#config-files)
-- [Build](#build)
-
 <!-- /toc -->
 
 ## Synopsis
@@ -37,18 +34,3 @@ Settings can be passed by command line arguments or by config. Configs are in ya
 ```
 
 `font` is optional: when omitted, the text is printed as plain text without a figlet font. `color` defaults to `white`, and `text` defaults to the built-in default message when omitted. Command line flags provide fallbacks for omitted `font` and `color` values.
-
-## Build
-
-Either build by hand or use [task](https://github.com/go-task/task).
-
-```shell
-# this
-go build
-
-# or that
-task
-
-# remember what you can do if you have 'task'
-task -l
-```
