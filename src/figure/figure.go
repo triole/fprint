@@ -3,7 +3,9 @@ package figure
 import (
 	"bufio"
 	"bytes"
+	"errors"
 	"fmt"
+	"io/fs"
 	"sort"
 	"strings"
 	"sync"
@@ -111,9 +113,16 @@ func newFont(name string) (f font, err error) {
 	if cached, ok := fontCache[f.name]; ok {
 		return cached, nil
 	}
-	fontBytes, readErr := fontFS.ReadFile("fonts/" + f.name + ".flf")
+	fontPath := "fonts/" + f.name + ".flf"
+	if !fs.ValidPath(fontPath) {
+		return font{}, fmt.Errorf("invalid font name %q", f.name)
+	}
+	fontBytes, readErr := fontFS.ReadFile(fontPath)
 	if readErr != nil {
-		return font{}, fmt.Errorf("font %q does not exist", f.name)
+		if errors.Is(readErr, fs.ErrNotExist) {
+			return font{}, fmt.Errorf("font %q does not exist", f.name)
+		}
+		return font{}, fmt.Errorf("unable to read font %q: %w", f.name, readErr)
 	}
 	scanner := bufio.NewScanner(bytes.NewReader(fontBytes))
 	if err := f.setAttributes(scanner); err != nil {

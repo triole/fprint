@@ -33,6 +33,16 @@ func TestNewFontMissingReturnsError(t *testing.T) {
 	}
 }
 
+func TestNewFontInvalidPathReturnsReadError(t *testing.T) {
+	_, err := newFont("../standard")
+	if err == nil {
+		t.Fatal("expected error for invalid font path")
+	}
+	if err.Error() == `font "../standard" does not exist` {
+		t.Fatalf("expected wrapped read error, got: %v", err)
+	}
+}
+
 func TestAllBundledFontsParse(t *testing.T) {
 	names, err := GetFontList()
 	if err != nil {
