@@ -60,11 +60,25 @@ func initConfig(fil string, msgArr []string) (conf tConf) {
 	}
 
 	for _, el := range lines {
+		txt := defaultMsg
+		if el.Txt != nil {
+			txt = *el.Txt
+		}
+		fnt := CLI.Font
+		if el.Fnt != nil {
+			fnt = *el.Fnt
+		}
+		col := firstNonEmpty(CLI.Colour, "white")
+		colExplicit := CLI.Colour != ""
+		if el.Col != nil {
+			col = *el.Col
+			colExplicit = *el.Col != ""
+		}
 		conf.Txt = append(conf.Txt, tLine{
-			Txt:         firstNonEmpty(el.Txt, defaultMsg),
-			Fnt:         firstNonEmpty(el.Fnt, CLI.Font),
-			Col:         firstNonEmpty(el.Col, CLI.Colour, "white"),
-			ColExplicit: el.Col != "" || CLI.Colour != "",
+			Txt:         txt,
+			Fnt:         fnt,
+			Col:         col,
+			ColExplicit: colExplicit,
 		})
 	}
 	if len(conf.Txt) == 0 {

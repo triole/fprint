@@ -1,9 +1,9 @@
 package main
 
 type tConfigLine struct {
-	Txt string `yaml:"text"`
-	Fnt string `yaml:"font"`
-	Col string `yaml:"color"`
+	Txt *string `yaml:"text"`
+	Fnt *string `yaml:"font"`
+	Col *string `yaml:"color"`
 }
 
 type tLine struct {

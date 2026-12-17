@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
 	"testing"
 )
@@ -75,8 +77,8 @@ func TestDecodeConfigReadsMultipleDocuments(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	want := []tConfigLine{
-		{Txt: "one"},
-		{Txt: "two", Col: "red"},
+		{Txt: strPtr("one")},
+		{Txt: strPtr("two"), Col: strPtr("red")},
 	}
 	if !reflect.DeepEqual(lines, want) {
 		t.Errorf("got %#v, want %#v", lines, want)
@@ -94,6 +96,29 @@ func TestCLIMessageSkipsMissingConfig(t *testing.T) {
 	if !reflect.DeepEqual(msg.Txt, want) {
 		t.Errorf("got %#v, want %#v", msg.Txt, want)
 	}
+}
+
+func TestConfigExplicitEmptyValues(t *testing.T) {
+	old := CLI
+	t.Cleanup(func() { CLI = old })
+	CLI.Font = "small"
+	CLI.Colour = "blue"
+
+	fil := filepath.Join(t.TempDir(), "config.yaml")
+	content := "- text: \"\"\n  font: \"\"\n  color: \"\"\n"
+	if err := os.WriteFile(fil, []byte(content), 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	msg := initConfig(fil, []string{})
+	want := []tLine{{Txt: "", Fnt: "", Col: "", ColExplicit: false}}
+	if !reflect.DeepEqual(msg.Txt, want) {
+		t.Errorf("got %#v, want %#v", msg.Txt, want)
+	}
+}
+
+func strPtr(s string) *string {
+	return &s
 }
 
 func assertConfig(t *testing.T, fil string, wantTxt []tLine) {
