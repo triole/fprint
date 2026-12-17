@@ -39,20 +39,22 @@ func NewFigure(phrase, fontName string, strict bool) (figure, error) {
 
 func NewColorFigure(phrase, fontName, color string, strict bool) (figure, error) {
 	color = strings.ToLower(color)
-	if _, found := colors[color]; !found {
-		s := ""
-		keys := make([]string, 0, len(colors))
-		for k := range colors {
-			keys = append(keys, k)
-		}
-		sort.Strings(keys)
-		for _, k := range keys {
-			if k != "reset" {
-				s += colors[k] + k + " "
+	if color != "" {
+		if _, found := colors[color]; !found {
+			s := ""
+			keys := make([]string, 0, len(colors))
+			for k := range colors {
+				keys = append(keys, k)
 			}
+			sort.Strings(keys)
+			for _, k := range keys {
+				if k != "reset" {
+					s += colors[k] + k + " "
+				}
+			}
+			s += colors["reset"]
+			log.Fatalf("invalid color. must be one of: %s", s)
 		}
-		s += colors["reset"]
-		log.Fatalf("invalid color. must be one of: %s", s)
 	}
 
 	fig, err := NewFigure(phrase, fontName, strict)

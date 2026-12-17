@@ -7,9 +7,10 @@ type tConfigLine struct {
 }
 
 type tLine struct {
-	Txt string
-	Fnt string
-	Col string
+	Txt         string
+	Fnt         string
+	Col         string
+	ColExplicit bool
 }
 
 type tConf struct {

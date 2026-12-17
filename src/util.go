@@ -23,6 +23,14 @@ func isInputFromPipe() (bool, error) {
 	return fileInfo.Mode()&os.ModeCharDevice == 0, nil
 }
 
+func isOutputTerminal() bool {
+	fileInfo, err := os.Stdout.Stat()
+	if err != nil {
+		return false
+	}
+	return fileInfo.Mode()&os.ModeCharDevice != 0
+}
+
 func getStdin() (arr []string, piped bool, err error) {
 	piped, err = isInputFromPipe()
 	if err != nil || !piped {

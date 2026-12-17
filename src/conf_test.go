@@ -7,11 +7,11 @@ import (
 
 func TestReadConfig(t *testing.T) {
 	assertConfig(t, "../test/all.yaml",
-		[]tLine{{Txt: "hello world", Fnt: "big", Col: "red"}})
+		[]tLine{{Txt: "hello world", Fnt: "big", Col: "red", ColExplicit: true}})
 	assertConfig(t, "../test/no_font.yaml",
-		[]tLine{{Txt: "hello world", Fnt: "", Col: "red"}})
+		[]tLine{{Txt: "hello world", Fnt: "", Col: "red", ColExplicit: true}})
 	assertConfig(t, "../test/only_col.yaml",
-		[]tLine{{Txt: defaultMsg, Fnt: "", Col: "red"}})
+		[]tLine{{Txt: defaultMsg, Fnt: "", Col: "red", ColExplicit: true}})
 	assertConfig(t, "../test/only_text.yaml",
 		[]tLine{{Txt: "hello world", Fnt: "", Col: "white"}})
 	assertConfig(t, "../test/empty.yaml",
@@ -21,8 +21,8 @@ func TestReadConfig(t *testing.T) {
 func TestReadConfigOrder(t *testing.T) {
 	assertConfig(t, "../test/order.yml",
 		[]tLine{
-			{Txt: "first line", Fnt: "small", Col: "red"},
-			{Txt: "second line", Fnt: "big", Col: "blue"},
+			{Txt: "first line", Fnt: "small", Col: "red", ColExplicit: true},
+			{Txt: "second line", Fnt: "big", Col: "blue", ColExplicit: true},
 		})
 }
 
@@ -33,7 +33,7 @@ func TestConfigEntryOverridesCLI(t *testing.T) {
 	CLI.Colour = "blue"
 
 	assertConfig(t, "../test/all.yaml",
-		[]tLine{{Txt: "hello world", Fnt: "big", Col: "red"}})
+		[]tLine{{Txt: "hello world", Fnt: "big", Col: "red", ColExplicit: true}})
 }
 
 func TestCLIProvidesDefaults(t *testing.T) {
@@ -43,7 +43,7 @@ func TestCLIProvidesDefaults(t *testing.T) {
 	CLI.Colour = "blue"
 
 	assertConfig(t, "../test/only_text.yaml",
-		[]tLine{{Txt: "hello world", Fnt: "small", Col: "blue"}})
+		[]tLine{{Txt: "hello world", Fnt: "small", Col: "blue", ColExplicit: true}})
 }
 
 func TestCLIMessageOverridesConfigLines(t *testing.T) {
@@ -54,8 +54,8 @@ func TestCLIMessageOverridesConfigLines(t *testing.T) {
 
 	msg := initConfig("../test/order.yml", []string{"from cli", "second cli line"})
 	want := []tLine{
-		{Txt: "from cli", Fnt: "small", Col: "blue"},
-		{Txt: "second cli line", Fnt: "small", Col: "blue"},
+		{Txt: "from cli", Fnt: "small", Col: "blue", ColExplicit: true},
+		{Txt: "second cli line", Fnt: "small", Col: "blue", ColExplicit: true},
 	}
 	if !reflect.DeepEqual(msg.Txt, want) {
 		t.Errorf("CLI message override failed: got %#v, want %#v", msg.Txt, want)
@@ -90,7 +90,7 @@ func TestCLIMessageSkipsMissingConfig(t *testing.T) {
 	CLI.Colour = "blue"
 
 	msg := initConfig("../test/does-not-exist.yaml", []string{"from cli"})
-	want := []tLine{{Txt: "from cli", Fnt: "small", Col: "blue"}}
+	want := []tLine{{Txt: "from cli", Fnt: "small", Col: "blue", ColExplicit: true}}
 	if !reflect.DeepEqual(msg.Txt, want) {
 		t.Errorf("got %#v, want %#v", msg.Txt, want)
 	}
