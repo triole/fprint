@@ -6,13 +6,18 @@ import (
 	"strings"
 )
 
-func (fig figure) Print() {
-	for _, printRow := range fig.Slicify() {
+func (fig figure) Print() error {
+	rows, err := fig.Slicify()
+	if err != nil {
+		return err
+	}
+	for _, printRow := range rows {
 		if fig.color != "" {
 			printRow = colors[fig.color] + printRow + colors["reset"]
 		}
 		fmt.Println(printRow)
 	}
+	return nil
 }
 
 func Colorize(text, color string) (string, error) {

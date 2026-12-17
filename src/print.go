@@ -26,7 +26,7 @@ func printMessage(msg tConf) {
 		fig, err := figure.NewColorFigure(el.Txt, el.Fnt, color, true)
 		checkx(err, "Unable to print message")
 		fmt.Printf("\n")
-		fig.Print()
+		checkx(fig.Print(), "Unable to print message")
 	}
 	fmt.Printf("\n\n")
 }

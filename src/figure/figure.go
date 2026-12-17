@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"bytes"
 	"fmt"
-	"log"
 	"sort"
 	"strings"
 	"sync"
@@ -27,6 +26,13 @@ type figure struct {
 }
 
 func NewFigure(phrase, fontName string, strict bool) (figure, error) {
+	if strict {
+		for _, char := range phrase {
+			if char < firstASCII || char > lastASCII {
+				return figure{}, fmt.Errorf("invalid input character %q", char)
+			}
+		}
+	}
 	font, err := newFont(fontName)
 	if err != nil {
 		return figure{}, err
@@ -53,7 +59,7 @@ func NewColorFigure(phrase, fontName, color string, strict bool) (figure, error)
 				}
 			}
 			s += colors["reset"]
-			log.Fatalf("invalid color. must be one of: %s", s)
+			return figure{}, fmt.Errorf("invalid color. must be one of: %s", s)
 		}
 	}
 
@@ -65,16 +71,15 @@ func NewColorFigure(phrase, fontName, color string, strict bool) (figure, error)
 	return fig, nil
 }
 
-func (fig figure) Slicify() (rows []string) {
+func (fig figure) Slicify() (rows []string, err error) {
 	for r := 0; r < fig.font.height; r++ {
 		printRow := ""
 		for _, char := range fig.phrase {
 			if char < firstASCII || char > lastASCII {
 				if fig.strict {
-					log.Fatal("invalid input.")
-				} else {
-					char = '?'
+					return nil, fmt.Errorf("invalid input character %q", char)
 				}
+				char = '?'
 			}
 			fontIndex := char - asciiOffset
 			charRowText := scrub(fig.font.letters[fontIndex][r], fig.font.hardblank)
@@ -84,7 +89,7 @@ func (fig figure) Slicify() (rows []string) {
 			rows = append(rows, strings.TrimRight(printRow, " "))
 		}
 	}
-	return rows
+	return rows, nil
 }
 
 func scrub(text string, char byte) string {

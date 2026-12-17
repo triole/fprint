@@ -76,3 +76,15 @@ func TestTruncatedFontReturnsError(t *testing.T) {
 		t.Fatal("expected error for truncated font")
 	}
 }
+
+func TestNewColorFigureInvalidColorReturnsError(t *testing.T) {
+	if _, err := NewColorFigure("hi", "big", "nosuchcolor", true); err == nil {
+		t.Fatal("expected error for invalid color")
+	}
+}
+
+func TestStrictNonASCIIReturnsError(t *testing.T) {
+	if _, err := NewColorFigure("grüße", "big", "", true); err == nil {
+		t.Fatal("expected error for non-ASCII input")
+	}
+}
