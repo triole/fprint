@@ -1,6 +1,7 @@
 package figure
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 )
@@ -11,25 +12,41 @@ const reverseFlag = "1"
 var charDelimiters = [3]string{"@", "#", "$"}
 var hardblanksBlacklist = [2]byte{'a', '2'}
 
-func getHeight(metadata string) int {
-	datum := strings.Fields(metadata)[1]
-	height, _ := strconv.Atoi(datum)
-	return height
+func getHeight(metadata string) (int, error) {
+	data := strings.Fields(metadata)
+	if len(data) < 2 {
+		return 0, fmt.Errorf("missing height in font header")
+	}
+	height, err := strconv.Atoi(data[1])
+	if err != nil || height <= 0 {
+		return 0, fmt.Errorf("invalid font height %q", data[1])
+	}
+	return height, nil
 }
 
-func getBaseline(metadata string) int {
-	datum := strings.Fields(metadata)[2]
-	baseline, _ := strconv.Atoi(datum)
-	return baseline
+func getBaseline(metadata string) (int, error) {
+	data := strings.Fields(metadata)
+	if len(data) < 3 {
+		return 0, fmt.Errorf("missing baseline in font header")
+	}
+	baseline, err := strconv.Atoi(data[2])
+	if err != nil || baseline < 0 {
+		return 0, fmt.Errorf("invalid font baseline %q", data[2])
+	}
+	return baseline, nil
 }
 
-func getHardblank(metadata string) byte {
-	datum := strings.Fields(metadata)[0]
+func getHardblank(metadata string) (byte, error) {
+	data := strings.Fields(metadata)
+	if len(data) == 0 || len(data[0]) == 0 {
+		return 0, fmt.Errorf("missing hardblank in font header")
+	}
+	datum := data[0]
 	hardblank := datum[len(datum)-1]
 	if hardblank == hardblanksBlacklist[0] || hardblank == hardblanksBlacklist[1] {
-		return ' '
+		return ' ', nil
 	}
-	return hardblank
+	return hardblank, nil
 }
 
 func getReverse(metadata string) bool {

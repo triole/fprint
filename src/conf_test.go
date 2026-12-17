@@ -69,6 +69,33 @@ func TestDecodeConfigRejectsUnknownFields(t *testing.T) {
 	}
 }
 
+func TestDecodeConfigReadsMultipleDocuments(t *testing.T) {
+	lines, err := decodeConfig([]byte("- text: \"one\"\n---\n- text: \"two\"\n  color: \"red\"\n"))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	want := []tConfigLine{
+		{Txt: "one"},
+		{Txt: "two", Col: "red"},
+	}
+	if !reflect.DeepEqual(lines, want) {
+		t.Errorf("got %#v, want %#v", lines, want)
+	}
+}
+
+func TestCLIMessageSkipsMissingConfig(t *testing.T) {
+	old := CLI
+	t.Cleanup(func() { CLI = old })
+	CLI.Font = "small"
+	CLI.Colour = "blue"
+
+	msg := initConfig("../test/does-not-exist.yaml", []string{"from cli"})
+	want := []tLine{{Txt: "from cli", Fnt: "small", Col: "blue"}}
+	if !reflect.DeepEqual(msg.Txt, want) {
+		t.Errorf("got %#v, want %#v", msg.Txt, want)
+	}
+}
+
 func assertConfig(t *testing.T, fil string, wantTxt []tLine) {
 	t.Helper()
 	msg := initConfig(fil, []string{})

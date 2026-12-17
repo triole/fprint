@@ -2,6 +2,7 @@ package figure
 
 import (
 	"bufio"
+	"fmt"
 	"strings"
 )
 
@@ -41,20 +42,44 @@ func (f *font) setName(name string) {
 	}
 }
 
-func (f *font) setAttributes(scanner *bufio.Scanner) {
+func (f *font) setAttributes(scanner *bufio.Scanner) error {
+	found := false
 	for scanner.Scan() {
 		text := scanner.Text()
 		if strings.HasPrefix(text, signature) {
-			f.height = getHeight(text)
-			f.baseline = getBaseline(text)
-			f.hardblank = getHardblank(text)
+			height, err := getHeight(text)
+			if err != nil {
+				return err
+			}
+			baseline, err := getBaseline(text)
+			if err != nil {
+				return err
+			}
+			if baseline > height {
+				return fmt.Errorf("baseline %d exceeds font height %d", baseline, height)
+			}
+			hardblank, err := getHardblank(text)
+			if err != nil {
+				return err
+			}
+			f.height = height
+			f.baseline = baseline
+			f.hardblank = hardblank
 			f.reverse = getReverse(text)
+			found = true
 			break
 		}
 	}
+	if err := scanner.Err(); err != nil {
+		return err
+	}
+	if !found {
+		return fmt.Errorf("missing %s font header", signature)
+	}
+	return nil
 }
 
-func (f *font) setLetters(scanner *bufio.Scanner) {
+func (f *font) setLetters(scanner *bufio.Scanner) error {
 	f.letters = append(f.letters, make([]string, f.height, f.height))
 	for i := range f.letters[0] {
 		f.letters[0][i] = "  "
@@ -78,4 +103,17 @@ func (f *font) setLetters(scanner *bufio.Scanner) {
 		}
 		letterIndex += letterIndexInc
 	}
+	if err := scanner.Err(); err != nil {
+		return err
+	}
+	glyphCount := int(lastASCII-firstASCII) + 1
+	if len(f.letters) < glyphCount {
+		return fmt.Errorf("expected at least %d glyphs, found %d", glyphCount, len(f.letters))
+	}
+	for i := 0; i < glyphCount; i++ {
+		if len(f.letters[i]) < f.height {
+			return fmt.Errorf("glyph %q has %d rows, expected %d", rune(i+asciiOffset), len(f.letters[i]), f.height)
+		}
+	}
+	return nil
 }

@@ -109,8 +109,12 @@ func newFont(name string) (f font, err error) {
 		return font{}, fmt.Errorf("font %q does not exist", f.name)
 	}
 	scanner := bufio.NewScanner(bytes.NewReader(fontBytes))
-	f.setAttributes(scanner)
-	f.setLetters(scanner)
+	if err := f.setAttributes(scanner); err != nil {
+		return font{}, fmt.Errorf("font %q: %w", f.name, err)
+	}
+	if err := f.setLetters(scanner); err != nil {
+		return font{}, fmt.Errorf("font %q: %w", f.name, err)
+	}
 	fontCache[f.name] = f
 	return f, nil
 }

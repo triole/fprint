@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"os"
 
@@ -24,23 +25,20 @@ func firstNonEmpty(vals ...string) string {
 func decodeConfig(content []byte) (lines []tConfigLine, err error) {
 	dec := yaml.NewDecoder(bytes.NewReader(content))
 	dec.KnownFields(true)
-	err = dec.Decode(&lines)
-	if err == io.EOF {
-		return nil, nil
+	for {
+		var doc []tConfigLine
+		err = dec.Decode(&doc)
+		if errors.Is(err, io.EOF) {
+			return lines, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+		lines = append(lines, doc...)
 	}
-	return lines, err
 }
 
 func initConfig(fil string, msgArr []string) (conf tConf) {
-	var lines []tConfigLine
-
-	if fil != "" {
-		content, err := os.ReadFile(fil)
-		checkx(err, "Unable to read file "+fil)
-		lines, err = decodeConfig(content)
-		checkx(err, "Unable to decode "+fil)
-	}
-
 	if len(msgArr) != 0 {
 		for _, el := range msgArr {
 			conf.Txt = append(conf.Txt, tLine{
@@ -50,6 +48,14 @@ func initConfig(fil string, msgArr []string) (conf tConf) {
 			})
 		}
 		return
+	}
+
+	var lines []tConfigLine
+	if fil != "" {
+		content, err := os.ReadFile(fil)
+		checkx(err, "Unable to read file "+fil)
+		lines, err = decodeConfig(content)
+		checkx(err, "Unable to decode "+fil)
 	}
 
 	for _, el := range lines {

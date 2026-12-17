@@ -1,6 +1,10 @@
 package figure
 
-import "testing"
+import (
+	"bufio"
+	"strings"
+	"testing"
+)
 
 func TestNewFontIsCached(t *testing.T) {
 	first, err := newFont("big")
@@ -26,5 +30,46 @@ func TestNewFontMissingReturnsError(t *testing.T) {
 	}
 	if err.Error() != `font "doesnotexist" does not exist` {
 		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
+func TestAllBundledFontsParse(t *testing.T) {
+	names := GetFontList()
+	if len(names) == 0 {
+		t.Fatal("expected bundled fonts")
+	}
+	for _, name := range names {
+		if _, err := newFont(name); err != nil {
+			t.Errorf("font %q: %v", name, err)
+		}
+	}
+}
+
+func TestMalformedFontHeadersReturnErrors(t *testing.T) {
+	headers := []string{
+		"not a font header",
+		"flf2a$",
+		"flf2a$ nope 5",
+		"flf2a$ 6 nope",
+		"flf2a$ 0 0",
+		"flf2a$ 2 3",
+	}
+	for _, header := range headers {
+		var f font
+		scanner := bufio.NewScanner(strings.NewReader(header + "\n"))
+		if err := f.setAttributes(scanner); err == nil {
+			t.Errorf("expected error for header %q", header)
+		}
+	}
+}
+
+func TestTruncatedFontReturnsError(t *testing.T) {
+	var f font
+	scanner := bufio.NewScanner(strings.NewReader("flf2a$ 2 1\n $@\n $@@\n"))
+	if err := f.setAttributes(scanner); err != nil {
+		t.Fatalf("unexpected header error: %v", err)
+	}
+	if err := f.setLetters(scanner); err == nil {
+		t.Fatal("expected error for truncated font")
 	}
 }
