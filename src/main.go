@@ -16,17 +16,14 @@ func main() {
 		os.Exit(0)
 	}
 
-	var msgArr []string
+	var stdin []string
+	var piped bool
 	if len(CLI.Message) == 0 {
-		stdin, piped, err := getStdin()
+		var err error
+		stdin, piped, err = getStdin()
 		checkx(err, "Unable to read standard input")
-		if piped && len(stdin) == 0 && CLI.Config == "" {
-			return
-		}
-		msgArr = stdin
-	} else {
-		msgArr = []string{strings.Join(CLI.Message, " ")}
 	}
+	msgArr := resolveMessage(CLI.Message, stdin, piped)
 
 	msg := initConfig(CLI.Config, msgArr)
 
@@ -45,4 +42,14 @@ func main() {
 	} else {
 		printMessage(msg)
 	}
+}
+
+func resolveMessage(cliArgs, stdin []string, stdinPiped bool) []string {
+	if len(cliArgs) > 0 {
+		return []string{strings.Join(cliArgs, " ")}
+	}
+	if stdinPiped && len(stdin) > 0 {
+		return stdin
+	}
+	return nil
 }

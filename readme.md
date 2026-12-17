@@ -20,6 +20,8 @@ echo hello | fprint
 
 Run `fprint -h` to find out what it can do.
 
+Input is resolved in this order: positional arguments (joined with spaces), non-empty standard input, `-k` config, then the built-in default message. Empty standard input is treated as no input, so `printf '' | fprint -k config.yaml` uses the config.
+
 ## Config files
 
 Settings can be passed by command line arguments or by config. Configs are in yaml format and used with the `-k` parameter. Every text line is an entry in the top-level array. Each entry determines how its line is printed and the array order determines the print order.
