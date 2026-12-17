@@ -15,6 +15,14 @@ func (fig figure) Print() {
 	}
 }
 
+func Colorize(text, color string) (string, error) {
+	code, ok := colors[strings.ToLower(color)]
+	if !ok {
+		return "", fmt.Errorf("invalid color %q", color)
+	}
+	return code + text + colors["reset"], nil
+}
+
 func GetFontList() []string {
 	entries, err := fontFS.ReadDir("fonts")
 	if err != nil {

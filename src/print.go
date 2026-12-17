@@ -10,7 +10,9 @@ func printMessage(msg tConf) {
 	for _, el := range msg.Txt {
 		fmt.Printf("\n")
 		if el.Fnt == "" {
-			fmt.Printf("%s\n", el.Txt)
+			txt, err := figure.Colorize(el.Txt, el.Col)
+			checkx(err, "Unable to colorize text")
+			fmt.Printf("%s\n", txt)
 			continue
 		}
 		fig := figure.NewColorFigure(el.Txt, el.Fnt, el.Col, true)
