@@ -25,7 +25,7 @@ var CLI struct {
 	ListFonts     bool   `help:"list available fonts" short:l`
 	PrintExamples bool   `help:"print message in all fonts available" short:x`
 	Config        string `help:"load settings from config file" short:k`
-	VersionFlag   bool   `help:"display version" short:V`
+	Version       bool   `help:"display version" short:V`
 }
 
 func parseArgs() {
@@ -42,7 +42,7 @@ func parseArgs() {
 	)
 	_ = ctx.Run()
 
-	if CLI.VersionFlag == true {
+	if CLI.Version == true {
 		printBuildTags(BUILDTAGS)
 		os.Exit(0)
 	}
