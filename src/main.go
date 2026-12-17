@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	figure "fprint/src/figure"
 )
@@ -16,7 +17,7 @@ func main() {
 	}
 
 	var msgArr []string
-	if CLI.Message == nil {
+	if len(CLI.Message) == 0 {
 		stdin, piped, err := getStdin()
 		checkx(err, "Unable to read standard input")
 		if piped && len(stdin) == 0 && CLI.Config == "" {
@@ -24,7 +25,7 @@ func main() {
 		}
 		msgArr = stdin
 	} else {
-		msgArr = []string{*CLI.Message}
+		msgArr = []string{strings.Join(CLI.Message, " ")}
 	}
 
 	msg := initConfig(CLI.Config, msgArr)
