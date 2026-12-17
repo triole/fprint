@@ -16,8 +16,14 @@ func TestReadConfig(t *testing.T) {
 		[]tLine{{Txt: defaultMsg, Fnt: "", Col: "red", ColExplicit: true}})
 	assertConfig(t, "../test/only_text.yaml",
 		[]tLine{{Txt: "hello world", Fnt: "", Col: "white"}})
-	assertConfig(t, "../test/empty.yaml",
+	assertConfig(t, "../test/omitted.yaml",
 		[]tLine{{Txt: defaultMsg, Fnt: "", Col: "white"}})
+	assertConfig(t, "../test/empty_line.yaml",
+		[]tLine{
+			{Txt: "first line", Fnt: "", Col: "red", ColExplicit: true},
+			{Txt: "", Fnt: "", Col: "white"},
+			{Txt: "third line", Fnt: "", Col: "blue", ColExplicit: true},
+		})
 }
 
 func TestReadConfigOrder(t *testing.T) {
@@ -77,8 +83,22 @@ func TestDecodeConfigReadsMultipleDocuments(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	want := []tConfigLine{
-		{Txt: strPtr("one")},
-		{Txt: strPtr("two"), Col: strPtr("red")},
+		{Txt: optionalString{Set: true, Value: "one"}},
+		{Txt: optionalString{Set: true, Value: "two"}, Col: optionalString{Set: true, Value: "red"}},
+	}
+	if !reflect.DeepEqual(lines, want) {
+		t.Errorf("got %#v, want %#v", lines, want)
+	}
+}
+
+func TestDecodeConfigDistinguishesOmittedAndEmptyText(t *testing.T) {
+	lines, err := decodeConfig([]byte("- font: \"big\"\n- text: \"\"\n"))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	want := []tConfigLine{
+		{Fnt: optionalString{Set: true, Value: "big"}},
+		{Txt: optionalString{Set: true, Value: ""}},
 	}
 	if !reflect.DeepEqual(lines, want) {
 		t.Errorf("got %#v, want %#v", lines, want)

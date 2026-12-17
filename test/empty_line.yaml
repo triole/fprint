@@ -1,0 +1,6 @@
+---
+- text: "first line"
+  color: "red"
+- text: ""
+- text: "third line"
+  color: "blue"

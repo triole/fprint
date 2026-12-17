@@ -69,18 +69,18 @@ func initConfig(fil string, msgArr []string) (conf tConf) {
 
 	for _, el := range lines {
 		txt := defaultMsg
-		if el.Txt != nil {
-			txt = *el.Txt
+		if el.Txt.Set {
+			txt = el.Txt.Value
 		}
 		lineFnt := fnt
-		if el.Fnt != nil {
-			lineFnt = *el.Fnt
+		if el.Fnt.Set {
+			lineFnt = el.Fnt.Value
 		}
 		lineCol := col
 		lineColExplicit := colExplicit
-		if el.Col != nil {
-			lineCol = *el.Col
-			lineColExplicit = *el.Col != ""
+		if el.Col.Set {
+			lineCol = el.Col.Value
+			lineColExplicit = el.Col.Value != ""
 		}
 		conf.Txt = append(conf.Txt, tLine{
 			Txt:         txt,
