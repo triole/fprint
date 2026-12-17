@@ -62,6 +62,13 @@ func TestCLIMessageOverridesConfigLines(t *testing.T) {
 	}
 }
 
+func TestDecodeConfigRejectsUnknownFields(t *testing.T) {
+	_, err := decodeConfig([]byte("- text: \"hello\"\n  colour: \"red\"\n"))
+	if err == nil {
+		t.Fatal("expected error for unknown config field")
+	}
+}
+
 func assertConfig(t *testing.T, fil string, wantTxt []tLine) {
 	t.Helper()
 	msg := initConfig(fil, []string{})

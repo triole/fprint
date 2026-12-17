@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"io"
 	"os"
 
 	"gopkg.in/yaml.v3"
@@ -20,7 +22,12 @@ func firstNonEmpty(vals ...string) string {
 }
 
 func decodeConfig(content []byte) (lines []tConfigLine, err error) {
-	err = yaml.Unmarshal(content, &lines)
+	dec := yaml.NewDecoder(bytes.NewReader(content))
+	dec.KnownFields(true)
+	err = dec.Decode(&lines)
+	if err == io.EOF {
+		return nil, nil
+	}
 	return lines, err
 }
 
