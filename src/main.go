@@ -34,10 +34,12 @@ func main() {
 		checkx(err, "Unable to list fonts")
 		for _, font := range fontList {
 			fmt.Printf("\n\nFont %q\n", font)
-			for i := range msg.Txt {
-				msg.Txt[i].Fnt = font
+			fontMsg := tConf{Txt: make([]tLine, len(msg.Txt))}
+			for i, el := range msg.Txt {
+				el.Fnt = font
+				fontMsg.Txt[i] = el
 			}
-			printMessage(msg)
+			printMessage(fontMsg)
 		}
 	} else {
 		printMessage(msg)
