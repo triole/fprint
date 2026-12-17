@@ -6,6 +6,12 @@ import (
 	"log"
 	"sort"
 	"strings"
+	"sync"
+)
+
+var (
+	fontCacheMu sync.Mutex
+	fontCache   = make(map[string]font)
 )
 
 const asciiOffset = 32
@@ -86,6 +92,11 @@ func reverse(s string) string {
 
 func newFont(name string) (f font) {
 	f.setName(name)
+	fontCacheMu.Lock()
+	defer fontCacheMu.Unlock()
+	if cached, ok := fontCache[f.name]; ok {
+		return cached
+	}
 	fontBytes, err := fontFS.ReadFile("fonts/" + f.name + ".flf")
 	if err != nil {
 		panic(err)
@@ -93,5 +104,6 @@ func newFont(name string) (f font) {
 	scanner := bufio.NewScanner(bytes.NewReader(fontBytes))
 	f.setAttributes(scanner)
 	f.setLetters(scanner)
+	fontCache[f.name] = f
 	return f
 }
